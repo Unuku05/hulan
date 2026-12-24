@@ -1,0 +1,7 @@
+{
+  "appId": "mn.fitedu.app",
+  "appName": "HRfitness pro academy",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

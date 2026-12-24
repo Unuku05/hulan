@@ -1,0 +1,32 @@
+# Сервер дээр: docker compose up -d --build   (HTTPS-ийг Caddy автоматаар авна)
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: fitedu, POSTGRES_USER: fitedu, POSTGRES_PASSWORD: ${DB_PASSWORD} }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  api:
+    build: ./backend
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      DEBUG: "0"
+      ALLOWED_HOSTS: ${DOMAIN}
+      DB_NAME: fitedu
+      DB_USER: fitedu
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+      EMAIL_HOST: ${EMAIL_HOST}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-1}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD}
+    volumes: [media:/app/media]
+    depends_on: [db]
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN} --to api:8000
+    depends_on: [api]
+volumes: { pgdata: {}, media: {} }
